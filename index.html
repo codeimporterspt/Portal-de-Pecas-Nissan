@@ -153,7 +153,9 @@
       const d = String(rows[n][1] ?? '').trim();
       linhas.push([ref, /^0*1$/.test(d) ? '1' : /^0+$/.test(d) ? '0' : '?']);
     }
-    const data = lm ? new Date(lm).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    // Data/hora em que o Excel foi gravado (propriedades do ficheiro); se não existir, data de publicação
+    const dt = (wb.Props && wb.Props.ModifiedDate) ? new Date(wb.Props.ModifiedDate) : (lm ? new Date(lm) : null);
+    const data = dt && !isNaN(dt) ? dt.toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '';
     usarDados(linhas, { ficheiro: EXCEL, data }, versao || lm || String(Date.now()));
   }
 
@@ -180,8 +182,7 @@
     selecionados = new Set(antes.map(k => porChave.get(k)).filter(i => i != null));
     versaoDados = versao;
 
-    const fonte = 'Fonte: ' + inf.ficheiro + (inf.data ? ' — publicado em ' + inf.data : '');
-    $('fonte').textContent = fonte;
+    $('fonte').textContent = inf.data ? 'Last update: ' + inf.data : '';
     $('estado').textContent = refs.length.toLocaleString('pt-PT') + ' referências disponíveis.';
     aplicarFiltro();
     mostrarResultado();
