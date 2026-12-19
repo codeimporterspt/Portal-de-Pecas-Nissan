@@ -7,11 +7,8 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Lato", "Segoe UI", Arial, sans-serif; color: #111; background: #fff; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; }
-  header .app { font-size: 24px; font-weight: 600; color: #222; }
-  header .info { border: 1px solid #ddd; border-radius: 4px; padding: 6px 12px; font-size: 15px; color: #333; background: #fafafa; cursor: default; }
-  h1 { text-align: center; font-size: clamp(32px, 4.6vw, 72px); font-weight: 700; letter-spacing: -1px; margin: 60px 0 40px; }
-  .logo { text-align: center; min-height: 40px; margin-bottom: 30px; }
+  h1 { text-align: center; font-size: clamp(32px, 4.6vw, 72px); font-weight: 700; letter-spacing: -1px; margin: 28px 0 24px; }
+  .logo { text-align: center; min-height: 40px; margin-bottom: 20px; }
   .logo img { width: 290px; max-width: 70vw; }
   .logo .txt { display: none; font-size: 54px; letter-spacing: 14px; font-weight: 700; }
   main { padding: 0 18px 40px; }
@@ -55,7 +52,7 @@
   button.repor:hover { background: #f2f2f2; }
   #estado { font-size: 14px; color: #777; margin-top: 6px; }
 
-  h2 { font-size: 22px; font-weight: 700; margin: 70px 0 0 14px; padding-bottom: 20px; }
+  h2 { font-size: 22px; font-weight: 700; margin: 40px 0 0 14px; padding-bottom: 20px; }
   .sep { border-top: 1px solid #e3e3e3; margin: 0 0 24px; }
   .tabela { margin: 0 14px; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; }
   table { width: 100%; border-collapse: collapse; font-size: 20px; }
@@ -70,11 +67,6 @@
 </style>
 </head>
 <body>
-<header>
-  <div class="app">[Nissan] Peças</div>
-  <div class="info" id="infoBtn">Informações</div>
-</header>
-
 <h1>Disponibilidade Peças Nissan</h1>
 
 <div class="logo">
@@ -190,7 +182,6 @@
 
     const fonte = 'Fonte: ' + inf.ficheiro + (inf.data ? ' — publicado em ' + inf.data : '');
     $('fonte').textContent = fonte;
-    $('infoBtn').title = fonte;
     $('estado').textContent = refs.length.toLocaleString('pt-PT') + ' referências disponíveis.';
     aplicarFiltro();
     mostrarResultado();
@@ -208,10 +199,13 @@
     temp = new Set(selecionados);
     filtro.value = '';
     aplicarFiltro();
+    // A lista abre sempre para cima; ajusta a altura ao espaço disponível acima do campo
     const r = campo.getBoundingClientRect();
-    const cabeEmBaixo = window.innerHeight - r.bottom > 560 || r.top < 560;
-    painel.classList.toggle('baixo', cabeEmBaixo);
-    painel.classList.toggle('cima', !cabeEmBaixo);
+    const espacoAcima = r.top - 8 - 200;
+    const paraCima = espacoAcima >= 150;   // se não houver espaço suficiente em cima, abre para baixo
+    lista.style.height = Math.min(340, paraCima ? espacoAcima : Math.max(150, window.innerHeight - r.bottom - 210)) + 'px';
+    painel.classList.toggle('cima', paraCima);
+    painel.classList.toggle('baixo', !paraCima);
     painel.classList.add('aberto');
     lista.scrollTop = 0;
     desenhar();
